@@ -7,6 +7,7 @@ import Link from "next/link";
 import imageCompression from "browser-image-compression";
 import exifr from "exifr";
 import { showToast } from "nextjs-toast-notify";
+import { RENDITION_WIDTHS } from "@/lib/renditions";
 
 type ExifData = {
   taken_at?: string;
@@ -71,7 +72,14 @@ export default function UploadPage() {
     setPhase("processing");
     setGlobalError("");
 
-    type UploadedPhoto = { url: string; storagePath: string; filename: string; exif?: ExifData };
+    type UploadedPhoto = {
+      url: string;
+      urlSm: string | null;
+      urlMd: string | null;
+      storagePath: string;
+      filename: string;
+      exif?: ExifData;
+    };
     const uploaded: UploadedPhoto[] = [];
 
     for (const f of files) {
@@ -126,19 +134,43 @@ export default function UploadPage() {
       });
       exif = { ...exif, width: actualDims.width || exif?.width, height: actualDims.height || exif?.height };
 
+      // 2b. Rendiciones chicas.
+      // Se derivan de `compressed`, no del original: ya está en WebP y en el
+      // espacio de color final, así que re-escalarla es más rápido y el
+      // resultado es consistente con la full.
+      // Best-effort: si una falla, subimos igual y pickRendition() cae a la full.
+      const [renditionMd, renditionSm] = await Promise.all([
+        imageCompression(compressed, {
+          maxSizeMB: 1,
+          maxWidthOrHeight: RENDITION_WIDTHS.md,
+          fileType: "image/webp",
+          initialQuality: 0.82,
+          useWebWorker: true,
+        }).catch(() => null),
+        imageCompression(compressed, {
+          maxSizeMB: 0.2,
+          maxWidthOrHeight: RENDITION_WIDTHS.sm,
+          fileType: "image/webp",
+          initialQuality: 0.78,
+          useWebWorker: true,
+        }).catch(() => null),
+      ]);
+
       // 3. Upload
       setFileStatus(f.id, { status: "uploading" });
       const form = new FormData();
       form.append("photo", compressed, compressed.name);
+      if (renditionMd) form.append("photo_md", renditionMd, "md.webp");
+      if (renditionSm) form.append("photo_sm", renditionSm, "sm.webp");
       try {
         const res = await fetch("/api/upload/photo", { method: "POST", body: form });
         if (!res.ok) {
           const data = await res.json();
           throw new Error(data.error ?? "Upload failed");
         }
-        const { url, storagePath, filename } = await res.json();
+        const { url, urlSm, urlMd, storagePath, filename } = await res.json();
         setFileStatus(f.id, { status: "done", url, exif });
-        uploaded.push({ url, storagePath, filename, exif });
+        uploaded.push({ url, urlSm: urlSm ?? null, urlMd: urlMd ?? null, storagePath, filename, exif });
       } catch (err: unknown) {
         setFileStatus(f.id, { status: "error" });
         const msg = err instanceof Error ? err.message : "Error al subir foto";

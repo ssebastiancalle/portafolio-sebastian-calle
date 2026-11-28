@@ -92,7 +92,7 @@ export default function HomeCarousel({ albums }: Props) {
               transition={{ duration: 0.3 }}
             >
               <Image
-                src={prevItem.coverUrl}
+                src={prevItem.coverUrlMd ?? prevItem.coverUrl}
                 alt={prevItem.label}
                 fill
                 sizes="80vw"
@@ -116,7 +116,7 @@ export default function HomeCarousel({ albums }: Props) {
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             >
               <Image
-                src={currItem.coverUrl}
+                src={currItem.coverUrlMd ?? currItem.coverUrl}
                 alt={currItem.label}
                 fill
                 sizes="80vw"
@@ -168,7 +168,7 @@ export default function HomeCarousel({ albums }: Props) {
               transition={{ duration: 0.3 }}
             >
               <Image
-                src={nextItem.coverUrl}
+                src={nextItem.coverUrlMd ?? nextItem.coverUrl}
                 alt={nextItem.label}
                 fill
                 sizes="80vw"
@@ -270,7 +270,7 @@ export default function HomeCarousel({ albums }: Props) {
               onClick={() => go(-1)}
             >
               <Image
-                src={leftItem.coverUrl}
+                src={leftItem.coverUrlMd ?? leftItem.coverUrl}
                 alt={leftItem.label}
                 fill
                 sizes="22vw"
@@ -298,7 +298,7 @@ export default function HomeCarousel({ albums }: Props) {
               className="block w-full h-full"
             >
               <Image
-                src={mainItem.coverUrl}
+                src={mainItem.coverUrlMd ?? mainItem.coverUrl}
                 alt={mainItem.label}
                 fill
                 sizes="50vw"
@@ -346,7 +346,7 @@ export default function HomeCarousel({ albums }: Props) {
               onClick={() => go(1)}
             >
               <Image
-                src={rightItem.coverUrl}
+                src={rightItem.coverUrlMd ?? rightItem.coverUrl}
                 alt={rightItem.label}
                 fill
                 sizes="22vw"

@@ -34,6 +34,8 @@ export default async function PortfolioPage() {
             id: a.slug,
             label: (a.name || a.title)!,
             coverUrl: a.cover_url!,
+            coverUrlSm: a.cover_url_sm ?? undefined,
+            coverUrlMd: a.cover_url_md ?? undefined,
             photoCount: a.photos?.length ?? 0,
             coverAspectRatio,
           };

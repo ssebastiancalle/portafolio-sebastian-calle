@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import { pickRendition } from "@/lib/renditions";
 import Link from "next/link";
 import { showToast } from "nextjs-toast-notify";
 
@@ -287,7 +288,7 @@ function PhotoCard({ photo, scale, isLocked, onUpdate, onRemove, onToggleLock, o
       }}
     >
       <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
-        {photo.url && <Image src={photo.url} alt={photo.alt ?? ""} fill sizes="500px" className="object-cover" style={{ pointerEvents: "none" }} draggable={false} />}
+        {photo.url && <Image src={pickRendition(photo, "md")} alt={photo.alt ?? ""} fill sizes="500px" className="object-cover" style={{ pointerEvents: "none" }} draggable={false} />}
       </div>
 
       {/* Lock indicator — always visible when locked */}
@@ -369,7 +370,7 @@ function SidebarPhoto({ photo, isCover, onDragStart, onSetCover, onToggleVisibil
           userSelect: "none", touchAction: "none",
         }}
       >
-        {photo.url && <Image src={photo.url} alt={photo.alt ?? ""} fill sizes="180px" className="object-cover" draggable={false} style={{ pointerEvents: "none" }} />}
+        {photo.url && <Image src={pickRendition(photo, "sm")} alt={photo.alt ?? ""} fill sizes="180px" className="object-cover" draggable={false} style={{ pointerEvents: "none" }} />}
         {isCover && (
           <div style={{ position: "absolute", top: 4, left: 4, background: "#fbbf24", padding: "1px 5px" }}>
             <span className="font-mono" style={{ fontSize: 7, color: "#000", letterSpacing: "0.15em" }}>PORTADA</span>
@@ -502,7 +503,7 @@ function PreviewModal({ photos, label, description, onClose }: {
                     overflow: "hidden",
                   }}
                 >
-                  <Image src={photo.url} alt={photo.alt ?? ""} fill sizes="(max-width: 768px) 50vw, 30vw" className="object-cover" />
+                  <Image src={pickRendition(photo, "md")} alt={photo.alt ?? ""} fill sizes="(max-width: 768px) 50vw, 30vw" className="object-cover" />
                 </div>
               );
             })}

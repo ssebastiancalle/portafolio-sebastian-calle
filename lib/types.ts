@@ -2,6 +2,10 @@ export type Photo = {
   id: string
   album_id: string
   url: string
+  /** 480px — grillas y miniaturas. null en fotos previas al backfill. */
+  url_sm?: string | null
+  /** 1280px — carousel, álbum, hero. null en fotos previas al backfill. */
+  url_md?: string | null
   alt: string
   order: number
   taken_at?: string
@@ -24,6 +28,8 @@ export type Album = {
   location?: string | null
   alt?: string | null
   cover_url: string | null
+  cover_url_sm?: string | null
+  cover_url_md?: string | null
   created_at: string
   order: number
   visibility?: string
@@ -34,6 +40,8 @@ export type Album = {
 export type LightboxPhoto = {
   id: string
   url: string
+  url_sm?: string | null
+  url_md?: string | null
   alt: string
   width?: number
   height?: number
@@ -49,7 +57,10 @@ export type LightboxPhoto = {
 export type AlbumSlim = {
   id: string   // slug for Supabase, id for hardcoded
   label: string
+  /** Full (3200px). Preferí coverUrlMd/coverUrlSm donde el render sea más chico. */
   coverUrl: string
+  coverUrlSm?: string
+  coverUrlMd?: string
   photoCount: number
   coverAspectRatio?: number  // width / height of cover photo
 }
