@@ -64,6 +64,8 @@ export default async function AlbumPage({ params }: Props) {
         return {
           id: p.id,
           url: p.url!,
+          url_sm: p.url_sm ?? null,
+          url_md: p.url_md ?? null,
           alt: supabaseAlbum.alt ?? p.alt ?? "",
           width: p.width,
           height: p.height,

@@ -40,7 +40,7 @@ function AlbumCard({ album, index }: { album: AlbumSlim; index: number }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={imgRef}
-            src={album.coverUrl}
+            src={album.coverUrlSm ?? album.coverUrl}
             alt={album.label}
             className="absolute inset-0 w-full h-full object-cover"
             style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.6s ease" }}

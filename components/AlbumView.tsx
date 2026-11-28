@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { pickRendition } from "@/lib/renditions";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Lightbox from "@/components/Lightbox";
@@ -58,7 +59,7 @@ function CanvasPhoto({ photo, label, index, onClick }: { photo: LightboxPhoto; l
       }}
     >
       <Image
-        src={photo.url}
+        src={pickRendition(photo, "md")}
         alt={photoAlt(photo, label, index)}
         fill
         sizes="(max-width: 768px) 50vw, 30vw"
@@ -91,7 +92,7 @@ function MobilePhoto({ photo, label, index, onClick }: { photo: LightboxPhoto; l
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
-          src={photo.url}
+          src={pickRendition(photo, "md")}
           alt={photoAlt(photo, label, index)}
           className="absolute inset-0 w-full h-full object-cover"
           style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.6s ease" }}
@@ -193,7 +194,7 @@ export default function AlbumView({ label, description, albumIndex, totalAlbums,
               onClick={() => setLightboxIndex(0)}
             >
               <Image
-                src={photos[0].url}
+                src={pickRendition(photos[0], "md")}
                 alt={photoAlt(photos[0], label, 0)}
                 fill
                 sizes="(max-width: 768px) 100vw, 40vw"
@@ -222,7 +223,7 @@ export default function AlbumView({ label, description, albumIndex, totalAlbums,
                   onClick={() => setLightboxIndex(i + 1)}
                 >
                   <Image
-                    src={photo.url}
+                    src={pickRendition(photo, "sm")}
                     alt={photoAlt(photo, label, i + 1)}
                     fill
                     sizes="25vw"

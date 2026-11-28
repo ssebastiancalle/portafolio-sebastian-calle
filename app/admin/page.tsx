@@ -14,6 +14,7 @@ type AdminAlbum = {
   title: string;
   slug: string;
   cover_url: string | null;
+  cover_url_sm: string | null;
   visibility: string;
   created_at: string;
   photos: { id: string }[];
@@ -264,7 +265,7 @@ export default function AdminPage() {
                 {/* Cover thumb */}
                 <div className="relative w-12 h-12 flex-shrink-0 overflow-hidden" style={{ background: "var(--bg-surface)" }}>
                   {album.cover_url && (
-                    <Image src={album.cover_url} alt={label} fill sizes="48px" className="object-cover" />
+                    <Image src={album.cover_url_sm ?? album.cover_url} alt={label} fill sizes="48px" className="object-cover" />
                   )}
                 </div>
 

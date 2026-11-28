@@ -12,14 +12,14 @@ export async function GET() {
 
   let { data, error } = await supabaseAdmin
     .from("albums")
-    .select("id, name, title, slug, cover_url, visibility, created_at, description, location, alt, photos(id, url, alt, order, width, height, scale, visibility, canvas_x, canvas_y, canvas_w, canvas_h)")
+    .select("id, name, title, slug, cover_url, cover_url_sm, cover_url_md, visibility, created_at, description, location, alt, photos(id, url, url_sm, url_md, alt, order, width, height, scale, visibility, canvas_x, canvas_y, canvas_w, canvas_h)")
     .order("order", { ascending: true });
 
   // If the join fails (e.g. photos table issue), retry without it
   if (error) {
     const fallback = await supabaseAdmin
       .from("albums")
-      .select("id, name, title, slug, cover_url, visibility, created_at")
+      .select("id, name, title, slug, cover_url, cover_url_sm, cover_url_md, visibility, created_at")
       .order("order", { ascending: true });
     if (fallback.error) return NextResponse.json({ error: fallback.error.message }, { status: 500 });
     data = fallback.data?.map((a) => ({ ...a, description: (a as Record<string, unknown>).description ?? null, location: null, alt: null, photos: [] })) ?? [];
@@ -50,6 +50,8 @@ export async function POST(req: Request) {
 
   type PhotoPayload = {
     url: string;
+    urlSm?: string | null;
+    urlMd?: string | null;
     storagePath: string;
     filename: string;
     exif?: {
@@ -75,7 +77,15 @@ export async function POST(req: Request) {
 
   const { data: album, error: albumError } = await supabaseAdmin
     .from("albums")
-    .insert({ title: name, name, slug, description, cover_url: photoPayloads[0].url })
+    .insert({
+      title: name,
+      name,
+      slug,
+      description,
+      cover_url: photoPayloads[0].url,
+      cover_url_md: photoPayloads[0].urlMd ?? null,
+      cover_url_sm: photoPayloads[0].urlSm ?? null,
+    })
     .select()
     .single();
 
@@ -83,9 +93,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: albumError.message }, { status: 500 });
   }
 
-  const photos = photoPayloads.map(({ url, storagePath, filename, exif }, i) => ({
+  const photos = photoPayloads.map(({ url, urlSm, urlMd, storagePath, filename, exif }, i) => ({
     album_id: album.id,
     url,
+    url_sm: urlSm ?? null,
+    url_md: urlMd ?? null,
     storage_path: storagePath,
     filename,
     mime_type: "image/webp",
