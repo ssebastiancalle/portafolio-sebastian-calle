@@ -27,10 +27,22 @@ export default async function PortfolioPage() {
     ? supabaseAlbums
         .filter((a) => a.cover_url && (a.name || a.title))
         .map((a) => {
-          const coverPhoto = a.photos?.find((p) => p.url === a.cover_url);
-          const coverAspectRatio = coverPhoto?.width && coverPhoto?.height
-            ? coverPhoto.width / coverPhoto.height
-            : undefined;
+          // Buscamos la foto de portada por CUALQUIERA de sus URLs: si
+          // cover_url quedo apuntando a una rendicion, comparar solo contra
+          // p.url no la encuentra, el ratio queda undefined y antes eso
+          // significaba recortar la foto dentro de una caja apaisada fija.
+          const coverPhoto = a.photos?.find(
+            (p) =>
+              p.url === a.cover_url ||
+              (p.url_md && p.url_md === a.cover_url) ||
+              (p.url_sm && p.url_sm === a.cover_url),
+          );
+          // Sin width/height reales dejamos undefined a proposito: la grilla
+          // muestra la imagen con su proporcion natural en vez de recortarla.
+          const coverAspectRatio =
+            coverPhoto?.width && coverPhoto?.height
+              ? coverPhoto.width / coverPhoto.height
+              : undefined;
           return {
             id: a.slug,
             label: (a.name || a.title)!,

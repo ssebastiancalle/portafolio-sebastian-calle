@@ -70,9 +70,32 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: true });
   }
 
-  const albumUpdate: Record<string, string> = {};
+  const albumUpdate: Record<string, string | null> = {};
   if (body.visibility) albumUpdate.visibility = body.visibility;
-  if ((body as Record<string, unknown>).cover_url) albumUpdate.cover_url = (body as Record<string, unknown>).cover_url as string;
+
+  // CAMBIO DE PORTADA
+  // cover_url_sm/md tienen que viajar JUNTO con cover_url. Si se actualiza
+  // solo cover_url, las rendiciones siguen apuntando a la portada vieja y
+  // el sitio muestra la anterior: el admin parece "no guardar" el cambio.
+  // Las buscamos acá en el server en vez de confiar en el cliente, asi
+  // cualquiera que llame a este endpoint queda consistente.
+  const newCover = (body as Record<string, unknown>).cover_url as string | undefined;
+  if (newCover) {
+    albumUpdate.cover_url = newCover;
+
+    const { data: coverPhoto } = await supabaseAdmin
+      .from("photos")
+      .select("url_sm, url_md")
+      .eq("album_id", id)
+      .eq("url", newCover)
+      .maybeSingle();
+
+    // Si la foto no tiene rendiciones (o no se encontro), ponemos null
+    // explicito en vez de dejar las viejas: pickCoverRendition() cae a la
+    // full y se ve la portada correcta, aunque pese mas.
+    albumUpdate.cover_url_sm = coverPhoto?.url_sm ?? null;
+    albumUpdate.cover_url_md = coverPhoto?.url_md ?? null;
+  }
   if (body.name !== undefined) albumUpdate.name = body.name;
   if (body.description !== undefined) albumUpdate.description = body.description;
   if ((body as Record<string, unknown>).location !== undefined) albumUpdate.location = (body as Record<string, unknown>).location as string;
