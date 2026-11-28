@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
+import { abs } from "@/lib/site";
 import Header from "@/components/Header";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     title: "Photography Portfolio | Sebastian Calle",
     description:
       "Explore Sebastian Calle's fashion, portrait, and editorial photography portfolio. Commercial and artistic work spanning Buenos Aires and Barcelona.",
-    url: "https://sebastiancalle.com/portfolio",
+    url: abs("/portfolio"),
   },
 };
 import PortfolioGrid from "@/components/PortfolioGrid";

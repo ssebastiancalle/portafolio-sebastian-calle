@@ -4,6 +4,7 @@ import AlbumView from "@/components/AlbumView";
 import { getAlbums, getAlbumBySlug } from "@/lib/albums";
 import { categories } from "@/data/categories";
 import type { LightboxPhoto } from "@/lib/types";
+import { SITE_URL, AUTHOR_NAME, abs } from "@/lib/site";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -84,12 +85,20 @@ export default async function AlbumPage({ params }: Props) {
       "@type": "ImageGallery",
       name: albumTitle,
       description: supabaseAlbum.description ?? undefined,
-      url: `https://sebastiancalle.com/album/${id}`,
-      author: { "@type": "Person", name: "Sebastian Calle", url: "https://sebastiancalle.com" },
+      url: abs(`/album/${id}`),
+      author: { "@type": "Person", name: AUTHOR_NAME, url: SITE_URL },
       ...(supabaseAlbum.location ? { locationCreated: { "@type": "Place", name: supabaseAlbum.location } } : {}),
-      image: rawPhotos.slice(0, 6).map((p) => ({
+      image: rawPhotos.slice(0, 12).map((p) => ({
         "@type": "ImageObject",
-        url: p.url,
+        // `url` es la pagina donde se ve la imagen; `contentUrl` es el archivo.
+        // Google Images necesita los dos separados: sin contentUrl no sabe
+        // que descargar, y sin url no sabe a donde mandar al que hace click.
+        url: abs(`/album/${id}`),
+        contentUrl: p.url,
+        // La miniatura ya existe gracias a las rendiciones: se la damos hecha
+        // en vez de que Google genere la suya bajando los 3200px.
+        ...(p.url_sm ? { thumbnailUrl: p.url_sm } : {}),
+        encodingFormat: "image/webp",
         name: p.alt || albumTitle,
         ...(p.width && p.height ? { width: p.width, height: p.height } : {}),
         ...(p.taken_at ? { dateCreated: p.taken_at } : {}),
@@ -106,7 +115,8 @@ export default async function AlbumPage({ params }: Props) {
               },
             }
           : {}),
-        creator: { "@type": "Person", name: "Sebastian Calle" },
+        creator: { "@type": "Person", name: AUTHOR_NAME },
+        copyrightHolder: { "@type": "Person", name: AUTHOR_NAME },
       })),
     };
 

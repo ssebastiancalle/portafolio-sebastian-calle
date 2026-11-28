@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { ThemeProvider } from "@/context/theme";
 import CustomCursor from "@/components/CustomCursor";
 import "./globals.css";
+import { SITE_URL as BASE_URL } from "@/lib/site";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -38,8 +39,6 @@ const playfair = localFont({
   variable: "--font-playfair",
   display: "swap",
 });
-
-const BASE_URL = "https://sebastiancalle.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

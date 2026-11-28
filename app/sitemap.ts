@@ -1,7 +1,6 @@
 import { getAlbums } from "@/lib/albums";
 import type { MetadataRoute } from "next";
-
-const BASE_URL = "https://sebastiancalle.com";
+import { SITE_URL as BASE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const albums = await getAlbums();

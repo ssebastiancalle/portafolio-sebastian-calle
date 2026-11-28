@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { abs } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
     title: "Book a Session | Sebastian Calle",
     description:
       "Book Sebastian Calle for fashion, portrait, or editorial photography and retouching. Available for sessions in Barcelona, Spain, and international assignments.",
-    url: "https://sebastiancalle.com/contact",
+    url: abs("/contact"),
   },
 };
 

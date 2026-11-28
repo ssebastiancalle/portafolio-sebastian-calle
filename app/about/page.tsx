@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { abs } from "@/lib/site";
 import AboutContent from "@/components/AboutContent";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     title: "About Sebastian Calle | Photographer & Retoucher",
     description:
       "Sebastian Calle is a fashion and editorial photographer and retoucher born in Buenos Aires, based in Barcelona. Known for bold contrasts, deep shadows, and cinematic portraits.",
-    url: "https://sebastiancalle.com/about",
+    url: abs("/about"),
   },
 };
 
